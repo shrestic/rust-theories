@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài 01 – Cài Rust và Hello, World</title>
+<style>
+:root{
+  --bg:#f6f7f9;--card:#ffffff;--text:#1d2330;--muted:#5b6475;--line:#e3e6ec;
+  --accent:#c2410c;--accent-soft:#fff1e8;
+  --blue:#1d4ed8;--yellow:#a16207;--yellow-bg:#fef9e7;--green:#15803d;--purple:#7c3aed;--purple-bg:#f5f0ff;
+  --grey-bg:#f1f3f6;--red:#b91c1c;--red-bg:#fdeeee;
+  --code-bg:#f4f5f8;--k:#9a3412;--s:#15803d;--m:#7c3aed;--c:#6b7280;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14161b;--card:#1d2028;--text:#e6e8ee;--muted:#a0a7b6;--line:#2e3340;
+    --accent:#fb923c;--accent-soft:#2a1d14;
+    --blue:#93b4ff;--yellow:#facc15;--yellow-bg:#2a2614;--green:#4ade80;--purple:#c4a8ff;--purple-bg:#231c33;
+    --grey-bg:#252933;--red:#f87171;--red-bg:#2d1a1a;
+    --code-bg:#151820;--k:#fdba74;--s:#86efac;--m:#c4b5fd;--c:#8b93a3;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14161b;--card:#1d2028;--text:#e6e8ee;--muted:#a0a7b6;--line:#2e3340;
+  --accent:#fb923c;--accent-soft:#2a1d14;
+  --blue:#93b4ff;--yellow:#facc15;--yellow-bg:#2a2614;--green:#4ade80;--purple:#c4a8ff;--purple-bg:#231c33;
+  --grey-bg:#252933;--red:#f87171;--red-bg:#2d1a1a;
+  --code-bg:#151820;--k:#fdba74;--s:#86efac;--m:#c4b5fd;--c:#8b93a3;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.65rem;line-height:1.3;margin:.2em 0 .6em}
+h2{font-size:1.2rem;margin:0 0 .6em}
+h3{font-size:1.02rem;margin:1.2em 0 .4em}
+a{color:var(--blue)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:.9rem}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:4px 10px}
+button:focus-visible,summary:focus-visible,.step:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:18px 0}
+.answer{border:2px solid var(--accent);background:var(--accent-soft)}
+.num{display:inline-block;min-width:1.8em;height:1.8em;line-height:1.8em;text-align:center;border-radius:50%;background:var(--accent);color:#fff;font-size:.85rem;margin-right:8px}
+.src{font-size:.85rem;color:var(--muted)}
+.box{border-radius:10px;padding:10px 14px;margin:14px 0}
+.box b.t{display:block;margin-bottom:2px}
+.remember{background:var(--grey-bg)}
+.trap{background:var(--yellow-bg);border-left:4px solid var(--yellow)}
+.idiom{background:var(--purple-bg);border-left:4px solid var(--purple)}
+.broken{background:var(--red-bg);border-left:4px solid var(--red)}
+.hl-key{color:var(--blue);text-decoration:underline solid;text-underline-offset:3px}
+.hl-trap{color:var(--yellow);text-decoration:underline wavy;text-underline-offset:3px}
+.hl-val{color:var(--green);text-decoration:underline double;text-underline-offset:3px}
+.hl-idiom{color:var(--purple);text-decoration:underline dashed;text-underline-offset:3px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--code-bg);padding:1px 5px;border-radius:5px}
+.code{position:relative;margin:10px 0}
+.code pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;margin:0;font-size:.88rem;line-height:1.5}
+.code pre code{background:none;padding:0}
+.code .lbl{font-size:.78rem;color:var(--muted);margin-bottom:3px}
+.code button.copy{position:absolute;top:24px;right:8px;font-size:.75rem;padding:2px 8px;opacity:.85}
+.tk-k{color:var(--k);font-weight:600}.tk-s{color:var(--s)}.tk-m{color:var(--m);font-weight:600}.tk-c{color:var(--c);font-style:italic}
+.out pre{border-style:dashed}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.v-ok{color:var(--green);font-weight:600}.v-trade{color:var(--yellow);font-weight:600}.v-no{color:var(--red);font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:10px 0}
+.kv div{background:var(--grey-bg);border-radius:8px;padding:6px 10px;font-size:.9rem}
+.kv span{color:var(--muted)}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 18px;font-size:.92rem}
+.big{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:760px){.big{grid-template-columns:1.25fr 1fr}}
+svg{width:100%;height:auto}
+svg text{font-family:system-ui,sans-serif;fill:var(--text)}
+.node rect{fill:var(--card);stroke:var(--line);stroke-width:2;transition:stroke .2s}
+.node.on rect{stroke:var(--accent);stroke-width:3.5}
+.arrow{stroke:var(--muted);stroke-width:2;fill:none}
+.arrow.on{stroke:var(--accent);stroke-width:3.5}
+.steps{list-style:none;padding:0;margin:0}
+.step{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;cursor:pointer;background:var(--card)}
+.step.on{border-color:var(--accent);background:var(--accent-soft)}
+.step code{font-size:.85em}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+@media print{.top button,.code button.copy{display:none}body{background:#fff}.card{break-inside:avoid;border-color:#ccc}details{display:block}details>*{display:block}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span>Rust Book · Bài #01 · Chương 1.1–1.2</span><button id="theme" type="button" aria-label="Đổi giao diện sáng/tối">☀︎ / ☾</button></div>
+
+<h1>Cài Rust bằng <code>rustup</code>; chương trình Rust được biên dịch trước bằng <code>rustc</code> thành file chạy độc lập, và luôn bắt đầu từ <code>fn main</code></h1>
+
+<section class="card answer" aria-labelledby="ans">
+<h2 id="ans">Trả lời</h2>
+<p>Cài Rust qua <strong>rustup</strong> (công cụ quản lý phiên bản Rust). Viết code vào file <code>.rs</code>, <span class="hl-key">biên dịch bằng <code>rustc</code> thành file thực thi, rồi mới chạy</span>. File đó chạy được trên máy <strong>không cài Rust</strong>.</p>
+<ol>
+<li>Linux/macOS cài bằng một lệnh <code>curl … | sh</code>; Windows làm theo trang rust-lang.org/tools/install. Cần thêm <strong>linker</strong> (thường đi kèm C compiler).</li>
+<li>Kiểm tra bằng <code>rustc --version</code>. Cập nhật bằng <code>rustup update</code>, gỡ bằng <code>rustup self uninstall</code>, đọc tài liệu offline bằng <code>rustup doc</code>.</li>
+<li><code>fn main()</code> là <span class="hl-val">code chạy đầu tiên của mọi chương trình Rust thực thi được</span>.</li>
+<li><code>println!</code> có dấu <code>!</code> nên là <strong>macro</strong>, không phải hàm. Phần lớn dòng code kết thúc bằng <code>;</code>.</li>
+<li>Rust là ngôn ngữ <strong>ahead-of-time compiled</strong>: biên dịch (<code>rustc main.rs</code>) và chạy (<code>./main</code>) là hai bước tách rời.</li>
+</ol>
+<p class="src">Phạm vi: Rust Book chương 1.1 Installation và 1.2 Hello, World!. Sách viết cho Rust 1.98.0 trở lên, edition 2024. Code trong bài chạy bằng rustc 1.100.1. Ghi chú theo đúng thứ tự trong sách.</p>
+</section>
+
+<section class="card" aria-labelledby="legend">
+<h2 id="legend">Đọc bài thế nào</h2>
+<div class="legend">
+<div><span class="hl-key">Xanh dương, gạch liền</span>: ý chính</div>
+<div><span class="hl-trap">Vàng, gạch lượn sóng</span>: dễ sai</div>
+<div><span class="hl-val">Xanh lá, gạch đôi</span>: quy tắc / giá trị cần nhớ</div>
+<div><span class="hl-idiom">Tím, gạch đứt</span>: cách viết chuẩn Rust</div>
+<div><span style="background:var(--grey-bg);padding:0 6px;border-radius:4px">Hộp xám "Nhớ nhanh"</span>: một câu chốt mỗi phần</div>
+<div><span style="background:var(--yellow-bg);padding:0 6px;border-radius:4px">Hộp vàng "Cạm bẫy"</span>: lỗi hay gặp</div>
+<div><span style="background:var(--purple-bg);padding:0 6px;border-radius:4px">Hộp tím "Idiomatic Rust"</span>: style chuẩn</div>
+<div><span style="background:var(--red-bg);padding:0 6px;border-radius:4px">Hộp đỏ "❌ Không compile"</span>: code lỗi + lỗi compiler thật</div>
+<div>📌 Bổ sung: kiến thức ngoài sách, có ghi nguồn</div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="bigpic">
+<h2 id="bigpic">Bức tranh lớn: từ <code>main.rs</code> tới dòng chữ trên màn hình</h2>
+<div class="big">
+<svg viewBox="0 0 420 300" role="img" aria-label="Sơ đồ: main.rs được rustc biên dịch thành file thực thi main, rồi chạy in ra Hello, world!">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+<g class="node" id="n-src"><rect x="20" y="20" width="160" height="70" rx="10"/><text x="100" y="50" text-anchor="middle" font-weight="600">main.rs</text><text x="100" y="72" text-anchor="middle" font-size="12">source code (bạn viết)</text></g>
+<g class="node" id="n-rustc"><rect x="240" y="20" width="160" height="70" rx="10"/><text x="320" y="50" text-anchor="middle" font-weight="600">rustc</text><text x="320" y="72" text-anchor="middle" font-size="12">compiler</text></g>
+<g class="node" id="n-bin"><rect x="240" y="130" width="160" height="70" rx="10"/><text x="320" y="160" text-anchor="middle" font-weight="600">main</text><text x="320" y="182" text-anchor="middle" font-size="12">file thực thi (main.exe trên Windows)</text></g>
+<g class="node" id="n-out"><rect x="20" y="210" width="160" height="70" rx="10"/><text x="100" y="240" text-anchor="middle" font-weight="600">Hello, world!</text><text x="100" y="262" text-anchor="middle" font-size="12">output trên terminal</text></g>
+<path class="arrow" id="a1" d="M180 55 L236 55" marker-end="url(#ah)"/>
+<path class="arrow" id="a2" d="M320 90 L320 126" marker-end="url(#ah)"/>
+<path class="arrow" id="a3" d="M240 180 C200 200 200 240 184 244" marker-end="url(#ah)"/>
+<text x="208" y="45" font-size="11" text-anchor="middle">đọc</text>
+<text x="350" y="112" font-size="11">tạo ra</text>
+<text x="190" y="205" font-size="11">./main</text>
+</svg>
+<ol class="steps" id="steps">
+<li class="step" tabindex="0" data-on="n-src">1. Viết <code>fn main() { println!("Hello, world!"); }</code> vào <code>main.rs</code>.</li>
+<li class="step" tabindex="0" data-on="n-rustc a1">2. <code>$ rustc main.rs</code>: compiler đọc file nguồn.</li>
+<li class="step" tabindex="0" data-on="n-bin a2">3. Biên dịch xong có file thực thi <code>main</code>. Chưa có gì chạy cả.</li>
+<li class="step" tabindex="0" data-on="n-out a3">4. <code>$ ./main</code>: chạy file thực thi, in <code>Hello, world!</code>. Máy chạy không cần cài Rust.</li>
+</ol>
+</div>
+<p class="src">Bấm từng bước để thấy phần tương ứng trên sơ đồ.</p>
+</section>
+
+<!-- ===== 1.1 Installation ===== -->
+<section class="card" aria-labelledby="s1">
+<h2 id="s1"><span class="num">1</span>Cài Rust bằng gì, và vì sao sách nói ví dụ sẽ không bị lỗi với phiên bản mới hơn?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-01-installation.html#installation">1.1 Installation</a></p>
+<p>Cài qua <strong>rustup</strong> (công cụ dòng lệnh quản lý các phiên bản Rust và công cụ đi kèm). Cần mạng để tải.</p>
+<p>Các bước trong sách cài bản <strong>stable</strong> (bản phát hành ổn định) mới nhất. Rust có <span class="hl-key">cam kết ổn định (stability guarantee)</span>: ví dụ nào compile được thì vẫn compile được với bản Rust mới hơn.</p>
+<p>Output có thể hơi khác giữa các phiên bản, vì Rust hay cải thiện câu báo lỗi và cảnh báo.</p>
+<p>Không muốn dùng rustup thì xem trang <a href="https://forge.rust-lang.org/infra/other-installation-methods.html">Other Rust Installation Methods</a>.</p>
+<div class="box remember"><b class="t">Nhớ nhanh</b>Cài bằng rustup, dùng bản stable; code compile hôm nay sẽ vẫn compile ở bản stable sau.</div>
+</section>
+
+<section class="card" aria-labelledby="s2">
+<h2 id="s2"><span class="num">2</span>Dấu <code>$</code> và <code>&gt;</code> trong sách nghĩa là gì?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-01-installation.html#command-line-notation">1.1 Command Line Notation</a></p>
+<p><code>$</code> là dấu nhắc (prompt) của terminal. <span class="hl-trap">Không gõ <code>$</code></span>, chỉ gõ phần sau nó.</p>
+<p>Dòng không có <code>$</code> thường là output của lệnh trước. Ví dụ PowerShell dùng <code>&gt;</code> thay cho <code>$</code>.</p>
+<div class="box remember"><b class="t">Nhớ nhanh</b>Dòng có <code>$</code>/<code>&gt;</code> là lệnh mày gõ (bỏ dấu đó đi), dòng không có là output.</div>
+</section>
+
+<section class="card" aria-labelledby="s3">
+<h2 id="s3"><span class="num">3</span>Cài rustup trên Linux/macOS thế nào, và vì sao còn cần linker?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-01-installation.html#installing-rustup-on-linux-or-macos">1.1 Installing rustup on Linux or macOS</a></p>
+<div class="code"><div class="lbl">Terminal</div><pre><code class="sh">$ curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh</code></pre></div>
+<p>Lệnh tải một script, cài rustup, rồi rustup cài bản stable mới nhất. Có thể bị hỏi mật khẩu. Thành công thì thấy:</p>
+<div class="code out"><div class="lbl">Output</div><pre><code>Rust is installed now. Great!</code></pre></div>
+<p>Còn cần <strong>linker</strong> (chương trình Rust dùng để ghép các phần đã biên dịch thành một file). Thường máy đã có sẵn.</p>
+<p>Gặp lỗi linker thì <span class="hl-key">cài một C compiler</span>, vì nó thường kèm linker. C compiler cũng có ích vì một số package Rust phổ biến phụ thuộc vào code C.</p>
+<div class="kv">
+<div><span>macOS:</span> <code>xcode-select --install</code></div>
+<div><span>Linux:</span> GCC hoặc Clang theo hướng dẫn của distro</div>
+<div><span>Ubuntu:</span> package <code>build-essential</code></div>
+</div>
+<div class="box trap"><b class="t">Cạm bẫy</b>Lỗi kiểu "linker not found" khi build không phải lỗi code của mày. Đó là máy thiếu C compiler/linker; cài như bảng trên là hết.</div>
+<div class="box remember"><b class="t">Nhớ nhanh</b>Một lệnh <code>curl … | sh</code> cài Rust; lỗi linker thì cài C compiler.</div>
+</section>
+
+<section class="card" aria-labelledby="s4">
+<h2 id="s4"><span class="num">4</span>Trên Windows thì khác gì?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-01-installation.html#installing-rustup-on-windows">1.1 Installing rustup on Windows</a></p>
+<p>Vào <a href="https://www.rust-lang.org/tools/install">rust-lang.org/tools/install</a> và làm theo hướng dẫn. Trình cài sẽ hỏi cài <strong>Visual Studio</strong>: nó cung cấp linker và thư viện native cần để biên dịch.</p>
+<p>Cần thêm trợ giúp thì xem <a href="https://rust-lang.github.io/rustup/installation/windows-msvc.html">hướng dẫn MSVC của rustup</a>.</p>
+<p>Các lệnh trong phần còn lại của sách chạy được trên cả <em>cmd.exe</em> lẫn PowerShell. Chỗ nào khác nhau, sách sẽ nói rõ.</p>
+<div class="box remember"><b class="t">Nhớ nhanh</b>Windows: dùng trình cài trên web, đồng ý cài Visual Studio để có linker.</div>
+</section>
+
+<section class="card" aria-labelledby="s5">
+<h2 id="s5"><span class="num">5</span>Làm sao biết đã cài đúng, và cài rồi mà không chạy thì kiểm tra gì?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-01-installation.html#troubleshooting">1.1 Troubleshooting</a></p>
+<div class="code"><div class="lbl">Terminal (chạy thật trên máy tao)</div><pre><code class="sh">$ rustc --version
+rustc 1.100.1 (20ddd0171 2026-11-25)</code></pre></div>
+<p>Định dạng: <code>rustc x.y.z (abcabcabc yyyy-mm-dd)</code> = <span class="hl-val">số phiên bản, commit hash, ngày commit</span> của bản stable mới nhất.</p>
+<p>Không thấy dòng này thì kiểm tra Rust có nằm trong biến môi trường <code>PATH</code> không:</p>
+<table>
+<thead><tr><th>Shell</th><th>Lệnh</th></tr></thead>
+<tbody>
+<tr><td>Windows CMD</td><td><code>&gt; echo %PATH%</code></td></tr>
+<tr><td>PowerShell</td><td><code>&gt; echo $env:Path</code></td></tr>
+<tr><td>Linux / macOS</td><td><code>$ echo $PATH</code></td></tr>
+</tbody>
+</table>
+<p>Vẫn không được thì hỏi cộng đồng ở <a href="https://www.rust-lang.org/community">trang community</a>. Người dùng Rust tự gọi mình là <strong>Rustaceans</strong>.</p>
+<div class="box trap"><b class="t">Cạm bẫy</b>Terminal mở <em>trước</em> khi cài sẽ chưa nhận PATH mới, nên báo "command not found". Mở terminal mới là được.
+<br>📌 Bổ sung: trên Linux/macOS, rustup thêm dòng <code>. "$HOME/.cargo/env"</code> vào file cấu hình shell; trong terminal cũ có thể chạy <code>. "$HOME/.cargo/env"</code> để nạp ngay. (Nguồn: thông báo của trình cài rustup khi cài trên máy tao; xem thêm <a href="https://rust-lang.github.io/rustup/installation/index.html">rustup book – Installation</a>.)</div>
+<div class="box remember"><b class="t">Nhớ nhanh</b><code>rustc --version</code> in ra phiên bản là cài xong; không in thì kiểm tra PATH.</div>
+</section>
+
+<section class="card" aria-labelledby="s6">
+<h2 id="s6"><span class="num">6</span>Cập nhật và gỡ Rust thế nào?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-01-installation.html#updating-and-uninstalling">1.1 Updating and Uninstalling</a></p>
+<table>
+<thead><tr><th>Việc</th><th>Lệnh</th></tr></thead>
+<tbody>
+<tr><td>Cập nhật lên bản mới</td><td><code>$ rustup update</code></td></tr>
+<tr><td>Gỡ cả Rust lẫn rustup</td><td><code>$ rustup self uninstall</code></td></tr>
+</tbody>
+</table>
+<p>Vì sao dùng rustup: <span class="hl-key">một công cụ lo cả cài, cập nhật lẫn gỡ</span>, nên đổi phiên bản rất dễ.</p>
+<div class="box remember"><b class="t">Nhớ nhanh</b><code>rustup update</code> để lên bản mới, <code>rustup self uninstall</code> để gỡ sạch.</div>
+</section>
+
+<section class="card" aria-labelledby="s7">
+<h2 id="s7"><span class="num">7</span>Không có mạng thì đọc tài liệu ở đâu?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-01-installation.html#reading-the-local-documentation">1.1 Reading the Local Documentation</a></p>
+<p>Bộ cài có sẵn bản tài liệu offline. Chạy <code>rustup doc</code> để mở nó trong trình duyệt.</p>
+<p>Không chắc một type hay hàm của standard library (thư viện chuẩn) làm gì thì tra <strong>API documentation</strong> (tài liệu giao diện lập trình) trong đó.</p>
+<div class="box idiom"><b class="t">Idiomatic Rust</b><span class="hl-idiom">Tra tài liệu std trước khi đoán</span>. Đừng tự nghĩ ra method; mở <code>rustup doc</code> hoặc docs.rust-lang.org/std để kiểm tra.</div>
+<div class="box remember"><b class="t">Nhớ nhanh</b><code>rustup doc</code> mở tài liệu offline, gồm cả API của thư viện chuẩn.</div>
+</section>
+
+<section class="card" aria-labelledby="s8">
+<h2 id="s8"><span class="num">8</span>Phải dùng editor/IDE nào?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-01-installation.html#using-text-editors-and-ides">1.1 Using Text Editors and IDEs</a> · <a href="https://doc.rust-lang.org/book/ch01-02-hello-world.html#hello-world">1.2 (ghi chú đầu bài)</a></p>
+<p>Sách không bắt dùng công cụ nào; editor gì cũng được. Nhiều editor/IDE đã hỗ trợ Rust sẵn. Danh sách mới nhất ở <a href="https://www.rust-lang.org/tools">rust-lang.org/tools</a>.</p>
+<p>Nhóm phát triển Rust tập trung hỗ trợ IDE qua <strong>rust-analyzer</strong>. Chi tiết ở <a href="https://doc.rust-lang.org/book/appendix-04-useful-development-tools.html">Phụ lục D</a>.</p>
+<div class="box remember"><b class="t">Nhớ nhanh</b>Editor nào cũng được; IDE hỗ trợ Rust tốt thường đi qua rust-analyzer.</div>
+</section>
+
+<section class="card" aria-labelledby="s9">
+<h2 id="s9"><span class="num">9</span>Muốn học offline thì chuẩn bị gì trước?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-01-installation.html#working-offline-with-this-book">1.1 Working Offline with This Book</a></p>
+<p>Một số ví dụ trong sách dùng package ngoài thư viện chuẩn, nên cần mạng hoặc tải trước. Tải trước bằng:</p>
+<div class="code"><div class="lbl">Terminal (lệnh trong sách)</div><pre><code class="sh">$ cargo new get-dependencies
+$ cd get-dependencies
+$ cargo add rand@0.10.1 trpl@0.2.0</code></pre></div>
+<p>Các package được cache lại. Chạy xong có thể xoá thư mục <code>get-dependencies</code>. Từ đó thêm cờ <code>--offline</code> vào mọi lệnh <code>cargo</code> để dùng bản đã cache.</p>
+<p>Cargo và các lệnh này sẽ học kỹ ở bài sau (1.3 Hello, Cargo!).</p>
+<div class="box remember"><b class="t">Nhớ nhanh</b>Tải trước <code>rand</code> và <code>trpl</code> một lần, sau đó dùng <code>cargo … --offline</code>.</div>
+</section>
+
+<!-- ===== 1.2 Hello, World! ===== -->
+<section class="card" aria-labelledby="s10">
+<h2 id="s10"><span class="num">10</span>Đặt code ở đâu, và đặt tên file thế nào?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-02-hello-world.html#project-directory-setup">1.2 Project Directory Setup</a> · <a href="https://doc.rust-lang.org/book/ch01-02-hello-world.html#rust-program-basics">Rust Program Basics</a></p>
+<p>Rust không quan tâm code nằm đâu. Sách gợi ý thư mục <em>projects</em> trong thư mục home:</p>
+<div class="code"><div class="lbl">Linux, macOS, PowerShell</div><pre><code class="sh">$ mkdir ~/projects
+$ cd ~/projects
+$ mkdir hello_world
+$ cd hello_world</code></pre></div>
+<div class="code"><div class="lbl">Windows CMD</div><pre><code class="sh">&gt; mkdir "%USERPROFILE%\projects"
+&gt; cd /d "%USERPROFILE%\projects"
+&gt; mkdir hello_world
+&gt; cd hello_world</code></pre></div>
+<p>File nguồn Rust <span class="hl-val">luôn có đuôi <code>.rs</code></span>. Tên nhiều từ thì <span class="hl-idiom">nối bằng dấu gạch dưới</span>: <code>hello_world.rs</code>, không viết <code>helloworld.rs</code>.</p>
+<div class="box remember"><b class="t">Nhớ nhanh</b>File <code>.rs</code>, tên kiểu <code>snake_case</code>.</div>
+</section>
+
+<section class="card" aria-labelledby="s11">
+<h2 id="s11"><span class="num">11</span>Chương trình Rust nhỏ nhất trông thế nào, và chạy ra sao?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-02-hello-world.html#rust-program-basics">1.2 Rust Program Basics</a> (Listing 1-1)</p>
+<div class="code"><div class="lbl">main.rs (Listing 1-1)</div><pre><code class="rs">fn main() {
+    println!("Hello, world!");
+}</code></pre></div>
+<div class="code out"><div class="lbl">Terminal (Linux/macOS, chạy thật)</div><pre><code class="sh">$ rustc main.rs
+$ ./main
+Hello, world!</code></pre></div>
+<p>Trên Windows dùng <code>.\main</code> thay cho <code>./main</code>. Không in ra <code>Hello, world!</code> thì quay lại <a href="#s5">phần Troubleshooting</a>.</p>
+<div class="box remember"><b class="t">Nhớ nhanh</b>Ba dòng code, hai lệnh: <code>rustc main.rs</code> rồi <code>./main</code>.</div>
+</section>
+
+<section class="card" aria-labelledby="s12">
+<h2 id="s12"><span class="num">12</span>Từng phần của Hello, World có nghĩa gì?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-02-hello-world.html#the-anatomy-of-a-rust-program">1.2 The Anatomy of a Rust Program</a></p>
+<h3><code>fn main() { }</code>: hàm đặc biệt</h3>
+<p><code>fn main</code> định nghĩa hàm tên <code>main</code>. <span class="hl-key"><code>main</code> luôn là code chạy đầu tiên</span> trong mọi chương trình Rust thực thi được.</p>
+<p>Hàm này không nhận tham số và không trả về gì. Nếu có tham số thì chúng nằm trong <code>()</code>.</p>
+<p>Thân hàm nằm trong <code>{}</code>. <span class="hl-val">Rust bắt buộc mọi thân hàm phải có ngoặc nhọn.</span> Style tốt: ngoặc mở cùng dòng với khai báo, cách một dấu cách.</p>
+
+<h3><code>println!("Hello, world!");</code>: ba chi tiết</h3>
+<div class="kv">
+<div><span>println!</span> có <code>!</code> → gọi <strong>macro</strong></div>
+<div><span>"Hello, world!"</span> → string truyền vào làm đối số</div>
+<div><span>;</span> → kết thúc expression</div>
+</div>
+<p><strong>Macro</strong> (đoạn code sinh ra code khác, giúp mở rộng cú pháp Rust) khác hàm. Gọi hàm thì viết <code>println</code>, không có <code>!</code>. <span class="hl-trap">Có <code>!</code> là đang gọi macro</span>, và macro không phải lúc nào cũng theo luật của hàm. Macro học ở <a href="https://doc.rust-lang.org/book/ch20-05-macros.html">chương 20</a>.</p>
+<p>Dấu <code>;</code> báo hết expression này, chuẩn bị sang cái tiếp theo. Phần lớn dòng code Rust kết thúc bằng <code>;</code>.</p>
+
+<div class="box broken"><b class="t">❌ Không compile: quên dấu <code>!</code></b>
+<div class="code"><pre><code class="rs">fn main() {
+    println("Hello, world!");
+}</code></pre></div>
+<div class="code out"><div class="lbl">Lỗi thật (rustc 1.100.1)</div><pre><code>error[E0423]: cannot find function `println` in this scope
+ --&gt; main.rs:2:5
+  |
+2 |     println("Hello, world!");
+  |     ^^^^^^^ not found in this scope
+  |
+  = note: a macro named `println` exists in another namespace
+help: use `!` to invoke the macro
+  |
+2 |     println!("Hello, world!");
+  |            +</code></pre></div>
+<p>Đọc lỗi: không có <em>hàm</em> nào tên <code>println</code>; có một <em>macro</em> cùng tên. Sửa: thêm <code>!</code>, đúng như dòng <code>help</code> chỉ.</p>
+</div>
+
+<div class="box broken"><b class="t">❌ Không compile: thiếu <code>;</code> giữa hai lệnh</b>
+<div class="code"><pre><code class="rs">fn main() {
+    println!("Hello, world!")
+    println!("Bye!");
+}</code></pre></div>
+<div class="code out"><div class="lbl">Lỗi thật (rustc 1.100.1)</div><pre><code>error: expected `;`, found `println`
+ --&gt; main.rs:2:30
+  |
+2 |     println!("Hello, world!")
+  |                              ^ help: add `;` here
+3 |     println!("Bye!");
+  |     ------- unexpected token</code></pre></div>
+<p>Sửa: thêm <code>;</code> ở cuối dòng 2.</p>
+</div>
+
+<h3>rustfmt: style chuẩn tự động</h3>
+<p><strong>rustfmt</strong> (công cụ format code tự động) đi kèm bản Rust chuẩn giống <code>rustc</code>, nên máy đã có sẵn. Dùng nó để mọi project theo cùng một style.</p>
+<div class="code"><div class="lbl">Code xấu nhưng vẫn chạy (fmt.rs)</div><pre><code class="rs">fn main()
+{
+ println!(  "Hello, world!" ) ;
+}</code></pre></div>
+<div class="code out"><div class="lbl">Sau <code>rustfmt --edition 2024 fmt.rs</code> (chạy thật)</div><pre><code class="rs">fn main() {
+    println!("Hello, world!");
+}</code></pre></div>
+<div class="box idiom"><b class="t">Idiomatic Rust</b><span class="hl-idiom">Đừng format bằng tay; để rustfmt làm.</span> Thụt lề 4 dấu cách, <code>{</code> cùng dòng với <code>fn main()</code>.</div>
+<div class="box trap"><b class="t">Cạm bẫy</b>
+<ul>
+<li>Quen Python/JS gọi <code>print(...)</code> nên quên <code>!</code> → lỗi E0423.</li>
+<li>Viết <code>fn Main</code>: Rust phân biệt hoa thường, nên không tìm thấy <code>main</code> → lỗi <code>E0601: `main` function not found</code> (chạy thật với rustc 1.100.1).</li>
+</ul></div>
+<div class="box remember"><b class="t">Nhớ nhanh</b><code>main</code> chạy đầu tiên; <code>!</code> nghĩa là macro; hết lệnh thì <code>;</code>.</div>
+</section>
+
+<section class="card" aria-labelledby="s13">
+<h2 id="s13"><span class="num">13</span>Vì sao Rust tách bước biên dịch và bước chạy, còn Python thì không?</h2>
+<p class="src">Nguồn: <a href="https://doc.rust-lang.org/book/ch01-02-hello-world.html#compilation-and-execution">1.2 Compilation and Execution</a></p>
+<p>Trước khi chạy phải biên dịch bằng <code>rustc</code>. Ai quen C/C++ sẽ thấy giống <code>gcc</code>/<code>clang</code>. Biên dịch thành công thì ra file <strong>binary executable</strong> (file nhị phân chạy được).</p>
+<div class="code out"><div class="lbl">Linux/macOS (chạy thật)</div><pre><code class="sh">$ ls
+main  main.rs</code></pre></div>
+<div class="code out"><div class="lbl">Windows CMD (theo sách)</div><pre><code class="sh">&gt; dir /B %= the /B option says to only show the file names =%
+main.exe
+main.pdb
+main.rs</code></pre></div>
+<p>Trên Windows có thêm <code>main.pdb</code> (thông tin debug). PowerShell hiện cùng 3 file như CMD.</p>
+<table>
+<thead><tr><th></th><th>Rust (ahead-of-time compiled)</th><th>Ruby / Python / JavaScript</th></tr></thead>
+<tbody>
+<tr><td>Số bước</td><td>2: <code>rustc main.rs</code>, rồi <code>./main</code></td><td>1 lệnh vừa dịch vừa chạy</td></tr>
+<tr><td>Máy người nhận</td><td><span class="hl-key">Không cần cài Rust</span>, chỉ cần file thực thi</td><td>Phải cài Ruby/Python/JS runtime</td></tr>
+<tr><td>Đánh giá</td><td><span class="v-trade">! Đánh đổi</span>: thêm một bước, đổi lại phát hành được file chạy độc lập</td><td><span class="v-trade">! Đánh đổi</span>: tiện chạy, nhưng người dùng phải có runtime</td></tr>
+</tbody>
+</table>
+<p>Sách chốt: <em>"Everything is a trade-off in language design"</em> (thiết kế ngôn ngữ thì cái gì cũng là đánh đổi).</p>
+<p>Dùng <code>rustc</code> trực tiếp ổn cho chương trình nhỏ. Project lớn cần quản lý tuỳ chọn và chia sẻ code, nên bài sau học <strong>Cargo</strong>.</p>
+<table>
+<thead><tr><th>Cách build</th><th>Đánh giá</th><th>Khi nào dùng</th></tr></thead>
+<tbody>
+<tr><td><code>rustc main.rs</code></td><td><span class="v-ok">✓ Chọn</span> cho file lẻ</td><td>Chương trình 1 file, thử nhanh</td></tr>
+<tr><td><code>rustc</code> cho project nhiều file, nhiều package</td><td><span class="v-no">✕ Tránh</span></td><td>Dùng Cargo (bài #02)</td></tr>
+</tbody>
+</table>
+<div class="box trap"><b class="t">Cạm bẫy</b>Sửa <code>main.rs</code> rồi chạy lại <code>./main</code> mà không <code>rustc</code> lại thì vẫn chạy bản cũ. File thực thi chỉ đổi khi biên dịch lại.</div>
+<div class="box remember"><b class="t">Nhớ nhanh</b>Biên dịch một lần thành file chạy độc lập; đánh đổi là phải thêm bước <code>rustc</code>.</div>
+</section>
+
+<section class="card" aria-labelledby="quiz">
+<h2 id="quiz">Tự kiểm tra</h2>
+<details><summary>1. Đoạn này có compile không? <code>fn main() { println!("Hi") }</code></summary>
+<p>Có, và in <code>Hi</code> (chạy thật với rustc 1.100.1). Lệnh cuối trong thân hàm thiếu <code>;</code> vẫn hợp lệ ở đây; lỗi "expected `;`" chỉ xảy ra khi còn lệnh khác phía sau. Vì sao như vậy sẽ học ở chương 3 (statements và expressions).</p></details>
+<details><summary>2. Đoạn này có compile không? <code>fn main() { println("Hi"); }</code></summary>
+<p>Không. Lỗi <code>E0423: cannot find function `println`</code>: thiếu <code>!</code> nên Rust tìm một hàm, mà <code>println</code> chỉ là macro.</p></details>
+<details><summary>3. Gửi file <code>main</code> vừa biên dịch cho bạn dùng cùng hệ điều hành nhưng chưa cài Rust. Bạn đó chạy được không?</summary>
+<p>Được. Rust là ahead-of-time compiled: file thực thi chạy được trên máy không cài Rust.</p></details>
+<details><summary>4. <code>rustc --version</code> báo "command not found" ngay sau khi cài. Kiểm tra gì trước?</summary>
+<p>Kiểm tra Rust có trong <code>PATH</code> (<code>echo $PATH</code>), và mở terminal mới.</p></details>
+<details><summary>5. Đổi <code>fn main</code> thành <code>fn start</code> thì sao?</summary>
+<p>Không compile: <code>E0601: `main` function not found</code>. Mọi chương trình thực thi phải có <code>main</code>, vì nó là code chạy đầu tiên.</p></details>
+</section>
+
+<section class="card" aria-labelledby="refs">
+<h2 id="refs">Nguồn</h2>
+<ul>
+<li><a href="https://doc.rust-lang.org/book/ch01-01-installation.html">The Rust Programming Language – 1.1 Installation</a></li>
+<li><a href="https://doc.rust-lang.org/book/ch01-02-hello-world.html">The Rust Programming Language – 1.2 Hello, World!</a></li>
+<li><a href="https://doc.rust-lang.org/book/">Trang bìa sách</a>: viết cho Rust 1.98.0 trở lên, edition 2024.</li>
+<li>📌 Bổ sung: <a href="https://rust-lang.github.io/rustup/installation/index.html">The rustup book – Installation</a> (phần nạp PATH).</li>
+<li>Toàn bộ code và lỗi compiler trong bài chạy thật bằng <code>rustc 1.100.1 (20ddd0171 2026-11-25)</code> trên Linux.</li>
+</ul>
+</section>
+</main>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('theme');
+  try{var t=localStorage.getItem('theme');if(t)root.setAttribute('data-theme',t);}catch(e){}
+  btn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')?root.getAttribute('data-theme')==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    var n=dark?'light':'dark';root.setAttribute('data-theme',n);
+    try{localStorage.setItem('theme',n);}catch(e){}
+  });
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  document.querySelectorAll('pre code.rs').forEach(function(el){
+    var src=el.textContent,out='',re=/(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|\b([a-z_]+!)|\b(fn|let|mut|pub|use|struct|enum|impl|match|if|else|return|for|while|loop)\b/g,last=0,m;
+    while((m=re.exec(src))){out+=esc(src.slice(last,m.index));
+      var cls=m[1]?'tk-c':m[2]?'tk-s':m[3]?'tk-m':'tk-k';out+='<span class="'+cls+'">'+esc(m[0])+'</span>';last=re.lastIndex;}
+    el.innerHTML=out+esc(src.slice(last));
+  });
+  document.querySelectorAll('.code').forEach(function(box){
+    var b=document.createElement('button');b.type='button';b.className='copy';b.textContent='Copy';b.setAttribute('aria-label','Copy code');
+    b.addEventListener('click',function(){
+      var txt=box.querySelector('code').textContent.split('\n').map(function(l){return l.replace(/^[$>] /,'');}).join('\n');
+      (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){b.textContent='Đã copy';},function(){b.textContent='Không copy được';});
+      setTimeout(function(){b.textContent='Copy';},1500);
+    });
+    box.appendChild(b);
+  });
+  var steps=document.querySelectorAll('.step');
+  function pick(s){
+    document.querySelectorAll('.on').forEach(function(e){e.classList.remove('on');});
+    s.classList.add('on');
+    s.getAttribute('data-on').split(' ').forEach(function(id){var e=document.getElementById(id);if(e)e.classList.add('on');});
+  }
+  steps.forEach(function(s){s.addEventListener('click',function(){pick(s);});s.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(s);}});});
+})();
+</script>
+</body>
+</html>
