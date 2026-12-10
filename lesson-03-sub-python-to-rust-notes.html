@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tổng Hợp Kiến Thức Rust Cơ Bản (Từ Python & Dart Sang Rust)</title>
+<style>
+  :root {
+    --bg-main: #0f172a;
+    --bg-card: #1e293b;
+    --bg-code: #0b1120;
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --accent-orange: #f97316;
+    --accent-pink: #ec4899;
+    --accent-purple: #a855f7;
+    --accent-cyan: #06b6d4;
+    --accent-emerald: #10b981;
+    --accent-yellow: #eab308;
+    --border-subtle: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    line-height: 1.65;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 1050px;
+    margin: 0 auto;
+  }
+
+  header {
+    background: linear-gradient(135deg, #f97316 0%, #ec4899 50%, #8b5cf6 100%);
+    padding: 2.5rem 2rem;
+    border-radius: 20px;
+    text-align: center;
+    margin-bottom: 2rem;
+    box-shadow: 0 15px 35px rgba(236, 72, 153, 0.25);
+  }
+
+  header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  }
+
+  header p {
+    font-size: 1.05rem;
+    opacity: 0.95;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  nav.toc {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  nav.toc h2 {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent-yellow);
+    margin-bottom: 0.75rem;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .toc-grid a {
+    display: block;
+    text-decoration: none;
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.5rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-left: 3px solid var(--accent-cyan);
+    transition: all 0.2s ease;
+  }
+
+  .toc-grid a:hover {
+    background: rgba(6, 182, 212, 0.18);
+    transform: translateX(4px);
+  }
+
+  section.topic {
+    background-color: var(--bg-card);
+    border-radius: 18px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    position: relative;
+    overflow: hidden;
+  }
+
+  section.topic::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+  }
+
+  .theme-orange::before { background: linear-gradient(to bottom, #f97316, #fbbf24); }
+  .theme-cyan::before { background: linear-gradient(to bottom, #06b6d4, #3b82f6); }
+  .theme-emerald::before { background: linear-gradient(to bottom, #10b981, #34d399); }
+  .theme-pink::before { background: linear-gradient(to bottom, #ec4899, #f43f5e); }
+  .theme-purple::before { background: linear-gradient(to bottom, #a855f7, #6366f1); }
+  .theme-yellow::before { background: linear-gradient(to bottom, #eab308, #f97316); }
+
+  .topic-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-orange { background: rgba(249, 115, 22, 0.2); color: #fdba74; border: 1px solid #f97316; }
+  .badge-cyan { background: rgba(6, 182, 212, 0.2); color: #67e8f9; border: 1px solid #06b6d4; }
+  .badge-emerald { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; }
+  .badge-pink { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; border: 1px solid #ec4899; }
+  .badge-purple { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border: 1px solid #a855f7; }
+  .badge-yellow { background: rgba(234, 179, 8, 0.2); color: #fde047; border: 1px solid #eab308; }
+
+  h2.topic-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  h3 {
+    font-size: 1.12rem;
+    color: #e2e8f0;
+    margin: 1.25rem 0 0.6rem;
+  }
+
+  p {
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  ul {
+    margin-left: 1.4rem;
+    margin-bottom: 1rem;
+    color: var(--text-muted);
+  }
+
+  li {
+    margin-bottom: 0.45rem;
+  }
+
+  code.inline {
+    background-color: rgba(15, 23, 42, 0.85);
+    color: #38bdf8;
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    font-family: "Fira Code", "JetBrains Mono", Consolas, monospace;
+    font-size: 0.9em;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+
+  pre {
+    background-color: var(--bg-code);
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    overflow-x: auto;
+    margin: 0.75rem 0 1.1rem;
+    font-family: "Fira Code", "JetBrains Mono", Consolas, monospace;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: #e2e8f0;
+  }
+
+  .kw { color: #f472b6; font-weight: 600; }
+  .ty { color: #38bdf8; }
+  .fn { color: #a78bfa; }
+  .st { color: #34d399; }
+  .nu { color: #fbbf24; }
+  .cm { color: #64748b; font-style: italic; }
+  .mc { color: #fb923c; font-weight: 600; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0 1.25rem;
+    background-color: rgba(15, 23, 42, 0.6);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  th, td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.92rem;
+  }
+
+  th {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .callout {
+    background: rgba(56, 189, 248, 0.08);
+    border-left: 4px solid #38bdf8;
+    padding: 0.9rem 1.1rem;
+    border-radius: 0 10px 10px 0;
+    margin: 1rem 0;
+  }
+
+  .callout-warn {
+    background: rgba(249, 115, 22, 0.1);
+    border-left: 4px solid #f97316;
+  }
+
+  .callout-success {
+    background: rgba(16, 185, 129, 0.1);
+    border-left: 4px solid #10b981;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+    margin: 0.75rem 0;
+  }
+
+  .mini-card {
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+  }
+
+  .mini-card h4 {
+    color: #f8fafc;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+  }
+
+  footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 0.88rem;
+    margin-top: 2rem;
+    padding-bottom: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🦀 Cẩm Nang Nhập Môn Rust Siêu Tốc</h1>
+    <p>Tổng hợp kiến thức cốt lõi: Danh sách &amp; Mảng, Kiểu số nguyên, Đọc Stdin, Iterator, tính tổng/min/max, Option, unwrap, Turbofish &amp; xử lý lỗi.</p>
+  </header>
+
+  <nav class="toc">
+    <h2>📌 Mục lục nội dung đã học</h2>
+    <div class="toc-grid">
+      <a href="#sec1">1. Danh sách rỗng: Vec vs Array</a>
+      <a href="#sec2">2. Kiểu số nguyên i32 &amp; usize</a>
+      <a href="#sec3">3. Nhập dữ liệu từ Stdin</a>
+      <a href="#sec4">4. Vòng lặp For &amp; So sánh Python</a>
+      <a href="#sec5">5. Điều kiện: if let &amp; if !</a>
+      <a href="#sec6">6. Cú pháp con cá Turbofish ::&lt;&gt;</a>
+      <a href="#sec7">7. Xử lý lỗi: Result vs Try/Catch</a>
+      <a href="#sec8">8. Thực chiến: Dịch code Python → Rust</a>
+      <a href="#sec9">9. Tham chiếu (&amp;mut) &amp; Combinators</a>
+      <a href="#sec10">10. Tính sum/min/max &amp; Option/unwrap</a>
+    </div>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section id="sec1" class="topic theme-orange">
+    <div class="topic-header">
+      <span class="badge badge-orange">Phần 01</span>
+      <h2 class="topic-title">Danh sách rỗng: <code class="inline">Vec&lt;T&gt;</code>, <code class="inline">vec![]</code> và Mảng cố định <code class="inline">[T; N]</code></h2>
+    </div>
+
+    <h3>1. Vector động (<code class="inline">Vec&lt;T&gt;</code>) — Tương đương <code class="inline">list</code> trong Python</h3>
+    <p>Dùng khi cần thêm, xóa phần tử linh hoạt (lưu trên Heap). Bắt buộc thêm từ khóa <code class="inline">mut</code> nếu muốn sửa đổi.</p>
+    <pre><span class="kw">let mut</span> list: <span class="ty">Vec</span>&lt;<span class="ty">i32</span>&gt; = <span class="ty">Vec</span>::<span class="fn">new</span>();          <span class="cm">// Cách chuẩn: hàm khởi tạo rỗng</span>
+<span class="kw">let mut</span> list2: <span class="ty">Vec</span>&lt;<span class="ty">i32</span>&gt; = <span class="mc">vec!</span>[];            <span class="cm">// Cách gọn: dùng macro vec![]</span>
+<span class="kw">let mut</span> list3: <span class="ty">Vec</span>&lt;<span class="ty">i32</span>&gt; = <span class="ty">Vec</span>::<span class="fn">with_capacity</span>(<span class="nu">10</span>); <span class="cm">// Cấp phát trước sức chứa 10 phần tử</span></pre>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Tiêu chí</th>
+          <th><code class="inline">Vec::new()</code></th>
+          <th><code class="inline">vec![...]</code></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Bản chất</strong></td>
+          <td>Hàm (Associated Function) của kiểu <code class="inline">Vec</code></td>
+          <td>Macro (nhận diện qua dấu <code class="inline">!</code>), tự mở rộng khi biên dịch</td>
+        </tr>
+        <tr>
+          <td><strong>Tạo vector rỗng</strong></td>
+          <td><code class="inline">let v: Vec&lt;i32&gt; = Vec::new();</code> (Capacity = 0)</td>
+          <td><code class="inline">let v: Vec&lt;i32&gt; = vec![];</code> (Y hệt <code class="inline">Vec::new()</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>Khởi tạo sẵn giá trị</strong></td>
+          <td>❌ Không hỗ trợ trực tiếp</td>
+          <td>✅ <code class="inline">vec![1, 2, 3]</code> hoặc <code class="inline">vec![0; 5]</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>2. Mảng cố định (Array <code class="inline">[T; N]</code>) &amp; Mảng rỗng <code class="inline">[i32; 0]</code></h3>
+    <p>Mảng cố định lưu trên <strong>Stack</strong>, kích thước chết ngay từ lúc biên dịch (compile-time), không bao giờ <code class="inline">push</code> thêm được.</p>
+    <pre><span class="kw">let</span> arr = [<span class="nu">0</span>; <span class="nu">5</span>];           <span class="cm">// Mảng 5 phần tử đều là 0 -> kiểu [i32; 5]</span>
+<span class="kw">let</span> empty: [<span class="ty">i32</span>; <span class="nu">0</span>] = [];   <span class="cm">// Mảng rỗng thực sự (tốn 0 byte trên Stack)</span></pre>
+    <div class="callout callout-warn">
+      <strong>Khi nào người ta mới dùng mảng rỗng <code class="inline">[T; 0]</code>?</strong><br>
+      Dùng để truyền một Slice rỗng (<code class="inline">&amp;[]</code>) vào hàm chỉ đọc (ví dụ <code class="inline">print_items(&amp;[])</code>) mà không tốn chi phí cấp phát bộ nhớ Heap như <code class="inline">Vec</code>, hoặc làm kiểu giữ chỗ trong lập trình Generic/Trait.
+    </div>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section id="sec2" class="topic theme-cyan">
+    <div class="topic-header">
+      <span class="badge badge-cyan">Phần 02</span>
+      <h2 class="topic-title">Kiểu số nguyên <code class="inline">i32</code> và các kiểu số khác</h2>
+    </div>
+    <p><code class="inline">i32</code> là viết tắt của <strong>Signed 32-bit Integer</strong> (Số nguyên có dấu 32-bit = 4 byte). Đây là kiểu số nguyên mặc định khi bạn viết <code class="inline">let x = 10;</code> trong Rust.</p>
+    <ul>
+      <li><strong>Chữ <code class="inline">i</code> (Integer):</strong> Số nguyên có dấu (lưu được số âm, số 0 và số dương). Phạm vi từ <code class="inline">-2,147,483,648</code> đến <code class="inline">2,147,483,647</code>.</li>
+      <li><strong>Chữ <code class="inline">u</code> (Unsigned):</strong> Số nguyên không dấu (chỉ lưu số <code class="inline">&ge; 0</code>).</li>
+    </ul>
+    <table>
+      <thead>
+        <tr>
+          <th>Kích thước</th>
+          <th>Có dấu (Âm &amp; Dương)</th>
+          <th>Không dấu (Chỉ &ge; 0)</th>
+          <th>Ghi chú</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>8-bit (1 byte)</td>
+          <td><code class="inline">i8</code></td>
+          <td><code class="inline">u8</code></td>
+          <td><code class="inline">u8</code> thường dùng lưu byte dữ liệu / ký tự ASCII</td>
+        </tr>
+        <tr>
+          <td>16-bit (2 byte)</td>
+          <td><code class="inline">i16</code></td>
+          <td><code class="inline">u16</code></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>32-bit (4 byte)</td>
+          <td><code class="inline">i32</code> (Mặc định)</td>
+          <td><code class="inline">u32</code></td>
+          <td>Tốc độ tối ưu trên hầu hết CPU</td>
+        </tr>
+        <tr>
+          <td>64-bit (8 byte)</td>
+          <td><code class="inline">i64</code></td>
+          <td><code class="inline">u64</code></td>
+          <td>Dùng cho số nguyên lớn</td>
+        </tr>
+        <tr>
+          <td>Theo kiến trúc CPU</td>
+          <td><code class="inline">isize</code></td>
+          <td><code class="inline">usize</code></td>
+          <td><strong><code class="inline">usize</code> bắt buộc dùng cho chỉ số mảng (index) &amp; <code class="inline">.len()</code></strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section id="sec3" class="topic theme-emerald">
+    <div class="topic-header">
+      <span class="badge badge-emerald">Phần 03</span>
+      <h2 class="topic-title">Đọc dữ liệu nhập từ bàn phím (<code class="inline">std::io::stdin</code>)</h2>
+    </div>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>1. Đọc 1 dòng &amp; Ép kiểu sang số</h4>
+        <pre><span class="kw">use</span> std::io;
+
+<span class="kw">let mut</span> input = <span class="ty">String</span>::<span class="fn">new</span>();
+io::<span class="fn">stdin</span>().<span class="fn">read_line</span>(&amp;<span class="kw">mut</span> input).<span class="fn">expect</span>(<span class="st">"Lỗi"</span>);
+
+<span class="cm">// Bắt buộc .trim() để xóa dấu 
+ trước khi parse</span>
+<span class="kw">let</span> num: <span class="ty">i32</span> = input.<span class="fn">trim</span>().<span class="fn">parse</span>().<span class="fn">expect</span>(<span class="st">"Sai số"</span>);</pre>
+      </div>
+
+      <div class="mini-card">
+        <h4>2. Đọc liên tục từng dòng khi nhấn Enter</h4>
+        <pre><span class="kw">use</span> std::io;
+
+<span class="cm">// .lines() tự cắt 
+ và tạo String mới mỗi vòng</span>
+<span class="kw">for</span> line <span class="kw">in</span> io::<span class="fn">stdin</span>().<span class="fn">lines</span>() {
+    <span class="kw">let</span> text = line.<span class="fn">expect</span>(<span class="st">"Lỗi đọc"</span>);
+    <span class="kw">if</span> text.<span class="fn">trim</span>() == <span class="st">"exit"</span> { <span class="kw">break</span>; }
+    <span class="mc">println!</span>(<span class="st">"Vừa nhập: {}"</span>, text);
+}</pre>
+      </div>
+    </div>
+
+    <div class="callout callout-success">
+      <strong>Mẹo quan trọng:</strong> Nếu dùng <code class="inline">read_line(&amp;mut input)</code> bên trong vòng lặp, hàm này sẽ <em>nối thêm</em> vào cuối chuỗi chứ không ghi đè, nên bạn phải gọi <code class="inline">input.clear();</code> mỗi lượt. Dùng <code class="inline">io::stdin().lines()</code> sẽ tránh hoàn toàn lỗi này!
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section id="sec4" class="topic theme-pink">
+    <div class="topic-header">
+      <span class="badge badge-pink">Phần 04</span>
+      <h2 class="topic-title">Vòng lặp <code class="inline">for</code> &amp; So sánh trực tiếp với Python</h2>
+    </div>
+    <p>Vòng lặp <code class="inline">for</code> trong Rust duyệt qua <strong>Iterator</strong> giống Python tới 90%, nhưng yêu cầu sự rõ ràng về <strong>quyền sở hữu (Ownership)</strong> và <strong>mã hóa chuỗi UTF-8</strong>.</p>
+
+    <pre><span class="kw">for</span> i <span class="kw">in</span> <span class="nu">0</span>..<span class="nu">5</span> { ... }           <span class="cm">// Chạy 0, 1, 2, 3, 4 (không lấy 5)</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="nu">1</span>..=<span class="nu">5</span> { ... }          <span class="cm">// Chạy 1, 2, 3, 4, 5 (lấy cả 5)</span>
+<span class="kw">for</span> i <span class="kw">in</span> (<span class="nu">1</span>..=<span class="nu">3</span>).<span class="fn">rev</span>() { ... }   <span class="cm">// Chạy ngược: 3, 2, 1</span>
+<span class="kw">for</span> (idx, val) <span class="kw">in</span> list.<span class="fn">iter</span>().<span class="fn">enumerate</span>() { ... } <span class="cm">// Lấy cả index và giá trị</span></pre>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Kiểu dữ liệu</th>
+          <th>Python</th>
+          <th>Rust</th>
+          <th>Điểm khác biệt cốt lõi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>List / Vec</strong></td>
+          <td><code class="inline">for x in nums:</code></td>
+          <td><code class="inline">for x in &amp;nums { }</code></td>
+          <td>Rust cần dấu <code class="inline">&amp;</code> để mượn đọc; thiếu <code class="inline">&amp;</code> biến <code class="inline">nums</code> bị move vào vòng lặp, sau đó không dùng lại được.</td>
+        </tr>
+        <tr>
+          <td><strong>Sửa phần tử</strong></td>
+          <td><code class="inline">nums[i] += 5</code></td>
+          <td><code class="inline">for x in &amp;mut nums { *x += 5; }</code></td>
+          <td>Mượn có thể sửa (<code class="inline">&amp;mut</code>) và dùng <code class="inline">*x</code> để đổi giá trị gốc.</td>
+        </tr>
+        <tr>
+          <td><strong>Dict / HashMap</strong></td>
+          <td><code class="inline">for k, v in d.items():</code></td>
+          <td><code class="inline">for (k, v) in &amp;map { }</code></td>
+          <td>Rust tự unpack tuple <code class="inline">(key, value)</code> trực tiếp.</td>
+        </tr>
+        <tr>
+          <td><strong>String</strong></td>
+          <td><code class="inline">for c in text:</code></td>
+          <td><code class="inline">for c in text.chars() { }</code></td>
+          <td>Rust không cho duyệt thẳng String vì là UTF-8; phải gọi <code class="inline">.chars()</code> hoặc <code class="inline">.bytes()</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 5 -->
+  <section id="sec5" class="topic theme-purple">
+    <div class="topic-header">
+      <span class="badge badge-purple">Phần 05</span>
+      <h2 class="topic-title">Câu lệnh điều kiện: <code class="inline">if let</code>, <code class="inline">let ... else</code> và <code class="inline">if !</code></h2>
+    </div>
+
+    <h3>1. <code class="inline">if let</code> &amp; <code class="inline">let ... else</code> (Viết tắt của <code class="inline">match</code>)</h3>
+    <ul>
+      <li><strong><code class="inline">if let</code>:</strong> Dùng khi bạn chỉ quan tâm 1 khuôn mẫu (pattern) duy nhất và bỏ qua các trường hợp còn lại.</li>
+      <li><strong><code class="inline">let ... else</code>:</strong> Rút giá trị ra dùng ở phạm vi bên ngoài; nếu không khớp mẫu thì bắt buộc thoát sớm (<code class="inline">return</code>, <code class="inline">break</code>, <code class="inline">continue</code>).</li>
+    </ul>
+    <pre><span class="cm">// Dùng if let: chỉ xử lý khi ép kiểu thành công</span>
+<span class="kw">if let</span> <span class="ty">Ok</span>(num) = <span class="st">"42"</span>.<span class="fn">parse</span>::&lt;<span class="ty">i32</span>&gt;() {
+    <span class="mc">println!</span>(<span class="st">"Số hợp lệ: {}"</span>, num);
+}
+
+<span class="cm">// Dùng let ... else: tránh thụt lề code quá sâu</span>
+<span class="kw">let</span> <span class="ty">Ok</span>(num) = input.<span class="fn">trim</span>().<span class="fn">parse</span>::&lt;<span class="ty">i32</span>&gt;() <span class="kw">else</span> {
+    <span class="mc">println!</span>(<span class="st">"Lỗi định dạng!"</span>);
+    <span class="kw">return</span>;
+};
+<span class="mc">println!</span>(<span class="st">"Dùng num thoải mái ở ngoài: {}"</span>, num * <span class="nu">2</span>);</pre>
+
+    <h3>2. Phủ định điều kiện: Rust dùng <code class="inline">if !</code> (Không có <code class="inline">if not</code>)</h3>
+    <p>Rust không có khái niệm "Truthy/Falsy" như Python (không thể viết <code class="inline">if !list</code>). Sau <code class="inline">if !</code> <strong>bắt buộc</strong> phải là biểu thức trả về kiểu <code class="inline">bool</code>.</p>
+    <pre><span class="kw">if</span> !is_valid { ... }          <span class="cm">// Thay cho: if not is_valid:</span>
+<span class="kw">if</span> !list.<span class="fn">is_empty</span>() { ... }   <span class="cm">// Thay cho: if list:</span>
+<span class="kw">if</span> !text.<span class="fn">contains</span>(<span class="st">"a"</span>) { ... } <span class="cm">// Thay cho: if "a" not in text:</span></pre>
+  </section>
+
+  <!-- SECTION 6 -->
+  <section id="sec6" class="topic theme-yellow">
+    <div class="topic-header">
+      <span class="badge badge-yellow">Phần 06</span>
+      <h2 class="topic-title">Cú pháp "Con cá phản lực" Turbofish <code class="inline">::&lt;Type&gt;</code></h2>
+    </div>
+    <p><strong>Tại sao gọi là Turbofish?</strong> Nhìn nghiêng cụm ký tự <code class="inline">::&lt;&gt;</code> từ trái sang phải trông giống một con cá đang bơi: <code class="inline">::</code> là đuôi/lửa phản lực (turbo), <code class="inline">&lt;</code> là vây lưng/vây bụng, <code class="inline">&gt;</code> là đầu cá, còn kiểu dữ liệu nằm ở giữa bụng.</p>
+    <ul>
+      <li><strong>Công dụng:</strong> Chỉ định rõ kiểu dữ liệu cho hàm Generic (đa hình) ngay tại vị trí gọi hàm, khi trình biên dịch không thể tự suy đoán.</li>
+      <li><strong>Tại sao phải có dấu <code class="inline">::</code>?</strong> Để trình biên dịch không nhầm dấu <code class="inline">&lt;</code> là toán tử so sánh "nhỏ hơn".</li>
+    </ul>
+    <pre><span class="cm">// Cách 1: Ghi kiểu ở bên trái (khai báo kiểu biến)</span>
+<span class="kw">let</span> a: <span class="ty">i32</span> = <span class="st">"42"</span>.<span class="fn">parse</span>().<span class="fn">unwrap</span>();
+
+<span class="cm">// Cách 2: Dùng Turbofish ở bên phải (cực hữu ích khi nối chuỗi không tạo biến tạm)</span>
+<span class="kw">let</span> doubled = <span class="st">"21"</span>.<span class="fn">parse</span>::&lt;<span class="ty">i32</span>&gt;().<span class="fn">unwrap</span>() * <span class="nu">2</span>;
+<span class="kw">let</span> vec_nums = (<span class="nu">1</span>..=<span class="nu">5</span>).<span class="fn">collect</span>::&lt;<span class="ty">Vec</span>&lt;<span class="ty">i32</span>&gt;&gt;();</pre>
+  </section>
+
+  <!-- SECTION 7 -->
+  <section id="sec7" class="topic theme-orange">
+    <div class="topic-header">
+      <span class="badge badge-orange">Phần 07</span>
+      <h2 class="topic-title">Xử lý lỗi: <code class="inline">Result&lt;T, E&gt;</code> &amp; Tư duy Railway Programming</h2>
+    </div>
+    <p>Rust <strong>không có <code class="inline">try / catch</code></strong> và <strong>không có từ khóa <code class="inline">raise / throw</code></strong>. Lỗi là giá trị trả về kiểu <code class="inline">Result&lt;T, E&gt;</code>, gần giống <code class="inline">Either&lt;L, R&gt;</code> của gói <code class="inline">dart_either</code>. Người ta hay ví kiểu này với "Railway Oriented Programming" (hai đường ray: thành công và lỗi). Rust không tự chuyển sang nhánh lỗi: mày phải viết <code class="inline">?</code>, <code class="inline">and_then</code> hoặc <code class="inline">match</code>.</p>
+    <p>⚠️ Chưa chắc chắn: cột Dart bên dưới tao chưa kiểm chứng với tài liệu <code class="inline">dart_either</code>.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Khái niệm</th>
+          <th>Python</th>
+          <th>Dart (<code class="inline">dart_either</code>)</th>
+          <th>Rust (Tích hợp sẵn)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Kiểu trả về</strong></td>
+          <td>Giá trị hoặc ném <code class="inline">Exception</code></td>
+          <td><code class="inline">Either&lt;L, R&gt;</code></td>
+          <td><code class="inline">Result&lt;T, E&gt;</code></td>
+        </tr>
+        <tr>
+          <td><strong>Nhánh thành công</strong></td>
+          <td>Trả về bình thường</td>
+          <td><code class="inline">Right(R)</code> (bên phải)</td>
+          <td><code class="inline">Ok(T)</code> (bên trái)</td>
+        </tr>
+        <tr>
+          <td><strong>Nhánh báo lỗi</strong></td>
+          <td><code class="inline">raise ValueError(...)</code></td>
+          <td><code class="inline">Left(L)</code> (bên trái)</td>
+          <td><code class="inline">return Err(E)</code> (bên phải)</td>
+        </tr>
+        <tr>
+          <td><strong>Thoát nhanh khi lỗi</strong></td>
+          <td>Tự động nhảy tới <code class="inline">except</code></td>
+          <td><code class="inline">Either.binding</code> / <code class="inline">.bind()</code></td>
+          <td>Toán tử <code class="inline">?</code></td>
+        </tr>
+        <tr>
+          <td><strong>Lỗi chí mạng / Dừng app</strong></td>
+          <td>Uncaught Exception</td>
+          <td><code class="inline">throw Error()</code></td>
+          <td>Macro <code class="inline">panic!("...")</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SECTION 8 -->
+  <section id="sec8" class="topic theme-emerald">
+    <div class="topic-header">
+      <span class="badge badge-emerald">Phần 08</span>
+      <h2 class="topic-title">Thực chiến: Chuyển đổi bài toán gộp lỗi từ Python sang Rust</h2>
+    </div>
+
+    <div class="mini-card" style="margin-bottom: 1.25rem;">
+      <p><strong>⚠️ Khác Python:</strong> <code class="inline">int()</code> của Python không giới hạn độ lớn, còn <code class="inline">i32</code> thì có. Nhập <code class="inline">3000000000</code>: Python nhận, các cách Rust dưới đây tính là <code class="inline">bad</code>. Bài tập 01 cần <code class="inline">u64</code> và không được lưu cả danh sách vào <code class="inline">Vec</code>.</p>
+      <h4>🐍 Code gốc bên Python (Dùng <code class="inline">raise ValueError</code> để gộp 2 loại lỗi về chung <code class="inline">bad += 1</code>)</h4>
+      <pre><span class="kw">for</span> line <span class="kw">in</span> sys.stdin:
+    text = line.strip()
+    <span class="kw">if</span> text == <span class="st">"done"</span>: <span class="kw">break</span>
+    <span class="kw">if not</span> text: <span class="kw">continue</span>
+    <span class="kw">try</span>:
+        n = int(text)
+        <span class="kw">if</span> n &lt; <span class="nu">0</span>:
+            <span class="kw">raise</span> ValueError  <span class="cm"># Lặng lẽ nhảy xuống except, không in gì cả</span>
+        nums.append(n)
+    <span class="kw">except</span> ValueError:
+        bad += <span class="nu">1</span></pre>
+    </div>
+
+    <h3>3 Cách triển khai tương đương trong Rust:</h3>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>Cách 1: Gộp điều kiện trong <code class="inline">if let</code> (Gọn nhất)</h4>
+        <pre><span class="kw">for</span> line <span class="kw">in</span> std::io::<span class="fn">stdin</span>().<span class="fn">lines</span>() {
+    <span class="kw">let</span> line = line.<span class="fn">expect</span>(<span class="st">"Lỗi"</span>);
+    <span class="kw">let</span> text = line.<span class="fn">trim</span>();
+    <span class="kw">if</span> text == <span class="st">"done"</span> { <span class="kw">break</span>; }
+    <span class="kw">if</span> text.<span class="fn">is_empty</span>() { <span class="kw">continue</span>; }
+
+    <span class="cm">// Rust 1.88+ (Edition 2024)</span>
+    <span class="kw">if let</span> <span class="ty">Ok</span>(n) = text.<span class="fn">parse</span>::&lt;<span class="ty">i32</span>&gt;() &amp;&amp; n &gt;= <span class="nu">0</span> {
+        nums.<span class="fn">push</span>(n);
+    } <span class="kw">else</span> {
+        bad += <span class="nu">1</span>;
+    }
+}</pre>
+      </div>
+
+      <div class="mini-card">
+        <h4>Cách 2: Nối chuỗi <code class="inline">.and_then()</code> (Railway)</h4>
+        <pre><span class="kw">let</span> valid = text
+    .<span class="fn">parse</span>::&lt;<span class="ty">i32</span>&gt;()
+    .<span class="fn">map_err</span>(|_| ())
+    .<span class="fn">and_then</span>(|n| <span class="kw">if</span> n &gt;= <span class="nu">0</span> { <span class="ty">Ok</span>(n) } <span class="kw">else</span> { <span class="ty">Err</span>(()) });
+
+<span class="kw">match</span> valid {
+    <span class="ty">Ok</span>(n) =&gt; nums.<span class="fn">push</span>(n),
+    <span class="ty">Err</span>(_) =&gt; bad += <span class="nu">1</span>,
+}</pre>
+      </div>
+    </div>
+
+    <div class="mini-card" style="margin-top: 1rem;">
+      <h4>Cách 3: Tách hàm phụ + Toán tử <code class="inline">?</code> (Giống <code class="inline">try ... raise</code> của Python nhất)</h4>
+      <pre><span class="kw">fn</span> <span class="fn">parse_non_negative</span>(text: &amp;<span class="ty">str</span>) -&gt; <span class="ty">Result</span>&lt;<span class="ty">i32</span>, ()&gt; {
+    <span class="kw">let</span> n = text.<span class="fn">parse</span>::&lt;<span class="ty">i32</span>&gt;().<span class="fn">map_err</span>(|_| ())?; <span class="cm">// Lỗi parse -&gt; thoát sớm</span>
+    <span class="kw">if</span> n &lt; <span class="nu">0</span> {
+        <span class="kw">return</span> <span class="ty">Err</span>(()); <span class="cm">// Tương đương `raise ValueError`</span>
+    }
+    <span class="ty">Ok</span>(n)
+}
+
+<span class="cm">// Trong vòng lặp chính:</span>
+<span class="kw">if let</span> <span class="ty">Ok</span>(n) = <span class="fn">parse_non_negative</span>(text) {
+    nums.<span class="fn">push</span>(n);
+} <span class="kw">else</span> {
+    bad += <span class="nu">1</span>;
+}</pre>
+    </div>
+  </section>
+
+  <!-- SECTION 9 -->
+  <section id="sec9" class="topic theme-cyan">
+    <div class="topic-header">
+      <span class="badge badge-cyan">Phần 09</span>
+      <h2 class="topic-title">Giải mã sâu: Tham chiếu (<code class="inline">&amp;mut</code>), <code class="inline">.map_err()</code> &amp; <code class="inline">.and_then()</code></h2>
+    </div>
+
+    <h3>1. Tại sao <code class="inline">nums.push(n)</code> và <code class="inline">bad += 1</code> không cần viết <code class="inline">&amp;mut</code>?</h3>
+    <ul>
+      <li><strong>Biến sở hữu tại chỗ:</strong> Khi <code class="inline">nums</code> và <code class="inline">bad</code> khai báo bằng <code class="inline">let mut</code> ngay trong <code class="inline">main</code> và không truyền sang hàm khác, bạn được sửa trực tiếp biến gốc.</li>
+      <li><strong>Auto-referencing:</strong> Khi gọi <code class="inline">nums.push(n)</code>, Rust tự động biến đổi ngầm thành <code class="inline">(&amp;mut nums).push(n)</code>. Bạn chỉ cần tự gõ <code class="inline">&amp;mut nums</code> khi truyền biến vào một hàm khác để hàm đó sửa hộ.</li>
+    </ul>
+
+    <h3>2. Bóc tách cú pháp <code class="inline">.map_err(|_| ())</code></h3>
+    <ul>
+      <li><strong><code class="inline">.map_err(...)</code>:</strong> Chỉ chạy khi <code class="inline">Result</code> là <code class="inline">Err</code>, dùng để biến đổi kiểu lỗi sang kiểu mới (giống <code class="inline">mapLeft</code> trong <code class="inline">dart_either</code>).</li>
+      <li><strong><code class="inline">|_|</code> (Closure):</strong> Hàm ẩn danh của Rust. Dấu <code class="inline">_</code> nghĩa là nhận tham số lỗi nhưng vứt bỏ, không dùng tới.</li>
+      <li><strong><code class="inline">()</code> (Unit type):</strong> Kiểu dữ liệu rỗng (tốn 0 byte), dùng để đồng nhất kiểu lỗi giữa bước <code class="inline">parse()</code> (<code class="inline">ParseIntError</code>) và bước kiểm tra <code class="inline">n &lt; 0</code>.</li>
+    </ul>
+
+    <h3>3. Phân biệt <code class="inline">.map()</code> và <code class="inline">.and_then()</code> (Cùng chạy trên nhánh <code class="inline">Ok</code>)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Phương thức</th>
+          <th>Tương đương Dart</th>
+          <th>Khi nào dùng?</th>
+          <th>Hàm bên trong trả về</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code class="inline">.map(|x| ...)</code></strong></td>
+          <td><code class="inline">.map()</code></td>
+          <td>Phép biến đổi <strong>luôn thành công</strong></td>
+          <td>Giá trị thường (ví dụ <code class="inline">x * 2</code>)</td>
+        </tr>
+        <tr>
+          <td><strong><code class="inline">.and_then(|x| ...)</code></strong></td>
+          <td><code class="inline">.flatMap()</code></td>
+          <td>Bước tiếp theo <strong>có thể lỗi</strong></td>
+          <td><code class="inline">Result&lt;U, E&gt;</code> (tự làm phẳng, tránh lồng <code class="inline">Result&lt;Result&gt;</code>)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="mini-card">
+      <h4>Ví dụ nối nhiều trạm kiểm soát liên hoàn với <code class="inline">.and_then()</code></h4>
+      <pre><span class="kw">let</span> ket_qua = text
+    .<span class="fn">parse</span>::&lt;<span class="ty">i32</span>&gt;()
+    .<span class="fn">map_err</span>(|_| <span class="st">"Không phải số"</span>)
+    .<span class="fn">and_then</span>(|n| <span class="kw">if</span> n &gt;= <span class="nu">0</span> { <span class="ty">Ok</span>(n) } <span class="kw">else</span> { <span class="ty">Err</span>(<span class="st">"Số bị âm"</span>) })
+    .<span class="fn">and_then</span>(|n| <span class="kw">if</span> n &lt;= <span class="nu">100</span> { <span class="ty">Ok</span>(n) } <span class="kw">else</span> { <span class="ty">Err</span>(<span class="st">"Số lớn hơn 100"</span>) });
+<span class="cm">// Hễ 1 bước trả về Err(&amp;str), các bước sau tự động bỏ qua và giữ nguyên thông báo lỗi đó!</span></pre>
+    </div>
+  </section>
+
+  <!-- SECTION 10 -->
+  <section id="sec10" class="topic theme-emerald">
+    <div class="topic-header">
+      <span class="badge badge-emerald">Phần 10</span>
+      <h2 class="topic-title">Tính <code class="inline">sum()</code>, <code class="inline">min()</code>, <code class="inline">max()</code> và hiểu <code class="inline">Option</code>/<code class="inline">unwrap()</code></h2>
+    </div>
+
+    <h3>1. Tính tổng với <code class="inline">sum()</code></h3>
+    <p><code class="inline">sum()</code> cộng các phần tử trong iterator. Vì đây là hàm generic, Rust cần biết kiểu của tổng. Có thể chỉ định kiểu ngay ở lời gọi bằng Turbofish hoặc ghi kiểu cho biến kết quả.</p>
+    <pre><span class="kw">let</span> nums: <span class="ty">Vec</span>&lt;<span class="ty">u64</span>&gt; = <span class="mc">vec!</span>[<span class="nu">12</span>, <span class="nu">5</span>, <span class="nu">30</span>];
+<span class="kw">let</span> total = nums.<span class="fn">iter</span>().<span class="fn">sum</span>::&lt;<span class="ty">u64</span>&gt;(); <span class="cm">// Ghi kiểu tổng bằng Turbofish</span>
+<span class="cm">// Cách khác: let total: u64 = nums.iter().sum();</span>
+<span class="mc">println!</span>(<span class="st">"sum: {}"</span>, total); <span class="cm">// 47</span></pre>
+    <p>Với iterator rỗng, <code class="inline">sum()</code> cho tổng bằng <code class="inline">0</code> (giá trị mặc định của phép cộng).</p>
+
+    <h3>2. <code class="inline">min()</code> và <code class="inline">max()</code> trả về <code class="inline">Option</code></h3>
+    <p>Iterator có thể rỗng, nên Rust không thể luôn trả về một giá trị nhỏ nhất/lớn nhất. Vì vậy <code class="inline">min()</code> và <code class="inline">max()</code> trả về <code class="inline">Option</code>: <code class="inline">Some(value)</code> nếu có phần tử, hoặc <code class="inline">None</code> nếu rỗng.</p>
+    <pre><span class="kw">let</span> smallest = nums.<span class="fn">iter</span>().<span class="fn">min</span>(); <span class="cm">// Option&lt;&amp;u64&gt;</span>
+<span class="kw">let</span> largest = nums.<span class="fn">iter</span>().<span class="fn">max</span>();  <span class="cm">// Option&lt;&amp;u64&gt;</span>
+
+<span class="kw">match</span> smallest {
+    <span class="ty">Some</span>(value) =&gt; <span class="mc">println!</span>(<span class="st">"min: {}"</span>, value),
+    <span class="ty">None</span> =&gt; <span class="mc">println!</span>(<span class="st">"no data"</span>),
+}</pre>
+    <p>Ở đây gọi <code class="inline">iter()</code> nên mỗi phần tử là một tham chiếu <code class="inline">&amp;u64</code>; vì vậy kết quả là <code class="inline">Option&lt;&amp;u64&gt;</code>.</p>
+
+    <h3>3. <code class="inline">unwrap()</code> lấy giá trị ra — nhưng <code class="inline">None</code> sẽ panic</h3>
+    <p>Gọi <code class="inline">unwrap()</code> trên <code class="inline">Some(value)</code> sẽ lấy ra <code class="inline">value</code>. Nếu gọi trên <code class="inline">None</code>, chương trình panic và dừng tại đó. Chỉ dùng khi đã đảm bảo kết quả không thể là <code class="inline">None</code>.</p>
+    <pre><span class="kw">if</span> !nums.<span class="fn">is_empty</span>() {
+    <span class="kw">let</span> smallest = nums.<span class="fn">iter</span>().<span class="fn">min</span>().<span class="fn">unwrap</span>(); <span class="cm">// An toàn vì đã kiểm tra Vec không rỗng</span>
+    <span class="kw">let</span> largest = nums.<span class="fn">iter</span>().<span class="fn">max</span>().<span class="fn">unwrap</span>();
+    <span class="mc">println!</span>(<span class="st">"min: {}, max: {}"</span>, smallest, largest);
+} <span class="kw">else</span> {
+    <span class="mc">println!</span>(<span class="st">"no data"</span>);
+}</pre>
+    <div class="callout callout-success">
+      <strong>Ghi nhớ:</strong> Ưu tiên <code class="inline">match</code> hoặc <code class="inline">if let</code> để xử lý cả <code class="inline">Some</code> và <code class="inline">None</code>. <code class="inline">unwrap()</code> tiện cho ví dụ ngắn hoặc khi đã chứng minh chắc chắn có giá trị; nó không tự xử lý trường hợp rỗng.
+    </div>
+  </section>
+
+  <footer>
+    Tài liệu tổng hợp kiến thức Rust cơ bản • Thiết kế trực quan dành riêng cho lộ trình chuyển đổi từ Python &amp; Dart sang Rust.
+  </footer>
+</div>
+
+<p style="text-align:center;font-size:.85em">Bài phụ của bài 03. Code chạy thử bằng rustc 1.100.1, edition 2024. Nguồn: <a href="https://doc.rust-lang.org/book/">The Rust Book</a>, <a href="https://doc.rust-lang.org/std/">tài liệu std</a>.</p>
+</body>
+</html>
